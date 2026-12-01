@@ -19,7 +19,8 @@ Architecture: all
 Depends:
  ${misc:Depends},
  ${python3:Depends},
- python3-fastmcp (>= 2.8.1),
+ python3-fastmcp (>= 4.1.4),
+ python3-mcp,
  python3-zabbix-utils (>= 2.0.3),
  python3-dotenv (>= 1.0.0),
 Recommends: mcprack-mcp-server-zabbix (= ${binary:Version})
@@ -47,5 +48,5 @@ Depends:
  mcp-server-zabbix (= ${binary:Version}),
 Description: Registers Zabbix MCP server into mcprack catalog
  Companion package for mcp-server-zabbix. Installing it registers
- the zabbix-mcp binary as an available MCP server in the local
+ the mcp-server-zabbix binary as an available MCP server in the local
  mcprack instance; removing it unregisters it again.

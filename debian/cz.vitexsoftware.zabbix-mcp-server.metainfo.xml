@@ -4,7 +4,7 @@
   <metadata_license>MIT</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Zabbix MCP Server</name>
-  <summary>MCP server for the Zabbix monitoring API</summary>
+  <summary>Query and manage Zabbix monitoring via the Zabbix API</summary>
   <description>
     <p>Zabbix MCP Server is a Model Context Protocol server that exposes the Zabbix monitoring API to AI assistants, so they can query hosts, items, triggers, problems and other monitoring data.</p>
   </description>
@@ -19,11 +19,14 @@
     <category>Network</category>
     <category>System</category>
   </categories>
-  <url type="homepage">https://github.com/mpeirone/zabbix-mcp-server</url>
+  <url type="homepage">https://github.com/Vitexus/mcp-server-zabbix</url>
+  <url type="vcs-browser">https://github.com/Vitexus/mcp-server-zabbix</url>
+  <url type="bugtracker">https://github.com/Vitexus/mcp-server-zabbix/issues</url>
   <developer id="cz.vitexsoftware">
     <name>VitexSoftware</name>
   </developer>
   <releases>
+    <release version="2.0.4" date="2026-12-01"/>
     <release version="2.0.3" date="2026-09-24"/>
   </releases>
   <content_rating type="oars-1.1"/>

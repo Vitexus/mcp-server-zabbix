@@ -1,0 +1,10 @@
+#!/bin/sh
+# DEP-8: the installed server.json is valid (MCP-SERVER-STANDARDS.md section 6)
+# and lists exactly the tools the installed binary serves.
+set -e
+MANIFEST=/usr/share/mcp-server-zabbix/server.json
+export PYTHONPATH=/usr/lib/mcprack
+python3 -m mcprack.manifest validate "$MANIFEST"
+python3 -m mcprack.manifest sync --check \
+  --env ZABBIX_URL=http://localhost --env ZABBIX_TOKEN=placeholder \
+  "$MANIFEST" -- /usr/bin/mcp-server-zabbix

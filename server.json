@@ -1,0 +1,258 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vitexsoftware/mcp-server-zabbix",
+  "title": "Zabbix MCP Server",
+  "description": "Query and manage Zabbix monitoring (hosts, items, triggers, problems) via the Zabbix API.",
+  "version": "2.0.4",
+  "websiteUrl": "https://github.com/Vitexus/mcp-server-zabbix",
+  "repository": {
+    "url": "https://github.com/Vitexus/mcp-server-zabbix",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-zabbix",
+      "version": "2.0.4",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ZABBIX_URL",
+          "description": "Zabbix server URL, e.g. https://zabbix.example.com",
+          "isRequired": true
+        },
+        {
+          "name": "ZABBIX_TOKEN",
+          "description": "Zabbix API token (recommended; alternative to user/password)",
+          "isSecret": true
+        },
+        {
+          "name": "ZABBIX_USER",
+          "description": "Zabbix user name (used when ZABBIX_TOKEN is not set)"
+        },
+        {
+          "name": "ZABBIX_PASSWORD",
+          "description": "Zabbix password (used with ZABBIX_USER)",
+          "isSecret": true
+        },
+        {
+          "name": "READ_ONLY",
+          "description": "Block Zabbix API write methods (create/update/delete/...) unless false/0/no",
+          "default": "true",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "VERIFY_SSL",
+          "description": "Verify the Zabbix server TLS certificate",
+          "default": "true",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "ZABBIX_API_WHITELIST",
+          "description": "Comma-separated regex patterns of allowed API methods",
+          "default": ".*"
+        },
+        {
+          "name": "ZABBIX_API_BLACKLIST",
+          "description": "Comma-separated regex patterns of blocked API methods"
+        },
+        {
+          "name": "ZABBIX_SKIP_VERSION_CHECK",
+          "description": "Skip the Zabbix version compatibility check",
+          "default": "false",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "ZABBIX_API_TIMEOUT",
+          "description": "Zabbix API request timeout in seconds",
+          "default": "30"
+        },
+        {
+          "name": "ZABBIX_MCP_TRANSPORT",
+          "description": "MCP transport",
+          "default": "stdio",
+          "choices": [
+            "stdio",
+            "streamable-http"
+          ]
+        },
+        {
+          "name": "ZABBIX_MCP_HOST",
+          "description": "Listen address for the streamable-http transport",
+          "default": "127.0.0.1"
+        },
+        {
+          "name": "ZABBIX_MCP_PORT",
+          "description": "Listen port for the streamable-http transport",
+          "default": "8000"
+        },
+        {
+          "name": "ZABBIX_MCP_STATELESS_HTTP",
+          "description": "Stateless mode for the streamable-http transport",
+          "default": "false",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "AUTH_TYPE",
+          "description": "Must be no-auth when using the streamable-http transport",
+          "choices": [
+            "no-auth"
+          ]
+        },
+        {
+          "name": "DEBUG",
+          "description": "Verbose (debug) logging",
+          "default": "false",
+          "choices": [
+            "true",
+            "false"
+          ]
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "cz.vitexsoftware.mcp": {
+        "uuid": "11641d25-11fa-4c23-8af8-e841d8ce9b8f",
+        "author": {
+          "name": "Vítězslav Dvořák",
+          "url": "https://github.com/VitexSoftware"
+        },
+        "category": "monitoring",
+        "tags": [
+          "zabbix",
+          "monitoring"
+        ],
+        "longDescription": [
+          "Exposes the whole Zabbix API through one generic zabbix_api tool, plus helpers that list the available API methods and fetch their documentation.",
+          "Read-only by default (READ_ONLY=true): write methods are rejected unless READ_ONLY=false. Method allow/deny lists can be set with ZABBIX_API_WHITELIST / ZABBIX_API_BLACKLIST.",
+          "Debian packaging of the upstream project https://github.com/mpeirone/zabbix-mcp-server."
+        ],
+        "tools": [
+          {
+            "name": "zabbix_api",
+            "description": "Execute Zabbix API method. This is the main tool for interacting with Zabbix. It requires multiple iterations to achieve complex goals. Use other tools for guidance. WORKFLOW: 1. If unsure about method/params: call zabbix_api_docs(method) first 2. If unsure about available methods: call zabbix_api_list() first 3. Execute the API call with this tool 4. If empty results or errors: iterate with different params/filters 5. Continue iterating until goal is achieved COMMON PATTERNS: - Finding an object requires 2+ calls (find ID, then get details) - CPU usage example: Find host by name, get its items, filter CPU item, get history - Empty results often mean wrong filters - try broader search first",
+            "title": "Zabbix API Call",
+            "annotations": {},
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "description": "Zabbix API method in 'object.action' form, e.g. 'host.get', 'problem.get', 'item.create'",
+                  "maxLength": 128,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "params": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Parameters passed to the Zabbix API method (JSON object); omit for none"
+                }
+              },
+              "required": [
+                "method"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "zabbix_api_docs",
+            "description": "Get Zabbix API method documentation. Call this BEFORE zabbix_api() if you are unsure about method parameters. Shows required/optional parameters with types and descriptions.",
+            "title": "Zabbix API Docs",
+            "annotations": {},
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "description": "Zabbix API method in 'object.action' form, e.g. 'host.create'",
+                  "maxLength": 128,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "version": {
+                  "anyOf": [
+                    {
+                      "maxLength": 16,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Zabbix version of the docs, e.g. '7.0'; defaults to the server version"
+                },
+                "timeout": {
+                  "anyOf": [
+                    {
+                      "maximum": 120,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": 10,
+                  "description": "HTTP timeout in seconds for fetching the docs"
+                }
+              },
+              "required": [
+                "method"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "zabbix_api_list",
+            "description": "Get available Zabbix API objects and methods. Call this to discover what API methods are available before using zabbix_api(). Returns all objects and methods discovered dynamically from Zabbix API.",
+            "title": "List Zabbix API Methods",
+            "annotations": {},
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "object": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "API object to list methods for, e.g. 'host'; omit to list all objects"
+                }
+              },
+              "type": "object"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

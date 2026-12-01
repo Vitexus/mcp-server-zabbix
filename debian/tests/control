@@ -11,3 +11,7 @@
 Tests: smoke
 Depends: @, mcprack (>= 1.6.0)
 Restrictions: allow-stderr
+
+Tests: manifest
+Depends: @, mcprack (>= 1.6.0)
+Restrictions: allow-stderr

@@ -12,8 +12,10 @@ License: GPL-3.0-or-later
 
 import logging
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
+from pydantic import Field
 from .api_docs_scraper import scrape_zabbix_api, get_method_docs
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -25,6 +27,27 @@ from .utils import (
     is_read_operation,
     format_response,
     check_method_allowed,
+)
+
+READ_ONLY_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=True,
+)
+# Local lookup in the already-discovered API object list; no network access.
+LOCAL_READ_ONLY_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=False,
+)
+# Generic passthrough to any Zabbix API method (get/create/update/delete).
+API_PASSTHROUGH_ANNOTATIONS = ToolAnnotations(
+    read_only_hint=False,
+    destructive_hint=True,
+    idempotent_hint=False,
+    open_world_hint=True,
 )
 
 setup_logging(debug=parse_bool_env(EnvVars.DEBUG))
@@ -79,9 +102,25 @@ def _get_api_objects() -> Dict[str, list[str]]:
         return ZABBIX_API_OBJECTS
 
 
-@mcp.tool()
+@mcp.tool(
+    title="Zabbix API Call",
+    annotations=API_PASSTHROUGH_ANNOTATIONS,
+)
 @_with_server_url
-def zabbix_api(method: str, params: Optional[Dict[str, Any]] = None) -> str:
+def zabbix_api(
+    method: Annotated[
+        str,
+        Field(
+            description="Zabbix API method in 'object.action' form, e.g. 'host.get', 'problem.get', 'item.create'",
+            min_length=3,
+            max_length=128,
+        ),
+    ],
+    params: Annotated[
+        Optional[Dict[str, Any]],
+        Field(description="Parameters passed to the Zabbix API method (JSON object); omit for none"),
+    ] = None,
+) -> str:
     """Execute Zabbix API method.
 
     This is the main tool for interacting with Zabbix. It requires multiple
@@ -169,9 +208,27 @@ def zabbix_api(method: str, params: Optional[Dict[str, Any]] = None) -> str:
         raise
 
 
-@mcp.tool()
+@mcp.tool(
+    title="Zabbix API Docs",
+    annotations=READ_ONLY_ANNOTATIONS,
+)
 def zabbix_api_docs(
-    method: str, version: Optional[str] = None, timeout: Optional[int] = 10
+    method: Annotated[
+        str,
+        Field(
+            description="Zabbix API method in 'object.action' form, e.g. 'host.create'",
+            min_length=3,
+            max_length=128,
+        ),
+    ],
+    version: Annotated[
+        Optional[str],
+        Field(description="Zabbix version of the docs, e.g. '7.0'; defaults to the server version", max_length=16),
+    ] = None,
+    timeout: Annotated[
+        Optional[int],
+        Field(description="HTTP timeout in seconds for fetching the docs", ge=1, le=120),
+    ] = 10,
 ) -> str:
     """Get Zabbix API method documentation.
 
@@ -202,8 +259,16 @@ def zabbix_api_docs(
         raise
 
 
-@mcp.tool()
-def zabbix_api_list(object: Optional[str] = None) -> Dict[str, list[str]]:
+@mcp.tool(
+    title="List Zabbix API Methods",
+    annotations=LOCAL_READ_ONLY_ANNOTATIONS,
+)
+def zabbix_api_list(
+    object: Annotated[
+        Optional[str],
+        Field(description="API object to list methods for, e.g. 'host'; omit to list all objects", max_length=64),
+    ] = None,
+) -> Dict[str, list[str]]:
     """Get available Zabbix API objects and methods.
 
     Call this to discover what API methods are available before using zabbix_api().
@@ -282,7 +347,36 @@ def get_transport_config() -> Dict[str, Any]:
     return config
 
 
-def main():
+def _package_version() -> str:
+    from importlib.metadata import PackageNotFoundError, version
+
+    for dist in ("mcp-server-zabbix", "zabbix-mcp-server"):
+        try:
+            return version(dist)
+        except PackageNotFoundError:
+            continue
+    return "unknown"
+
+
+def _parse_args(argv: Optional[List[str]] = None) -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="mcp-server-zabbix",
+        description=(
+            "Zabbix MCP server. Configuration is read from environment variables "
+            "(ZABBIX_URL, ZABBIX_TOKEN or ZABBIX_USER/ZABBIX_PASSWORD, READ_ONLY, "
+            "VERIFY_SSL, ZABBIX_MCP_TRANSPORT, ...); see the README."
+        ),
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {_package_version()}"
+    )
+    parser.parse_args(argv)
+
+
+def main(argv: Optional[List[str]] = None):
+    _parse_args(argv)
     logger.info("Starting Zabbix MCP Server")
 
     try:

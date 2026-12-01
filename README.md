@@ -20,13 +20,25 @@ A lightweight Model Context Protocol (MCP) server that provides **complete acces
 
 ## The 3 Tools
 
-| Tool | Purpose |
-|------|---------|
-| `zabbix_api` | Execute any Zabbix API method |
-| `zabbix_api_docs` | Get documentation for any API method |
-| `zabbix_api_list` | Discover available API objects and methods |
+| Tool | Title | Purpose | Annotation class |
+|------|-------|---------|------------------|
+| `zabbix_api` | Zabbix API Call | Execute any Zabbix API method | passthrough: `destructive`, not idempotent (writes blocked while `READ_ONLY=true`) |
+| `zabbix_api_docs` | Zabbix API Docs | Get documentation for any API method | read-only |
+| `zabbix_api_list` | List Zabbix API Methods | Discover available API objects and methods | read-only, closed-world |
 
 ## Quick Start
+
+### Debian / Ubuntu package (with mcprack)
+
+```bash
+apt install mcp-server-zabbix mcprack-mcp-server-zabbix
+```
+
+`mcp-server-zabbix` installs the `/usr/bin/mcp-server-zabbix` launcher (`zabbix-mcp` is kept as a
+compatibility name) and the manifest `/usr/share/mcp-server-zabbix/server.json`, which lists all
+environment variables below and the tools. The companion `mcprack-mcp-server-zabbix` registers the
+server in the local mcprack catalog as `mcp-server-zabbix` with `READ_ONLY=true`; set `ZABBIX_URL`
+and `ZABBIX_TOKEN` in its configuration. `mcp-server-zabbix --version` prints the version.
 
 ### Option 1: Claude Code Integration
 
@@ -119,8 +131,10 @@ The built AppImage will be available in `build/appimage/`.
 
 | Variable | Description |
 |----------|-------------|
-| `ZABBIX_TOKEN` | API token (recommended) |
-| `ZABBIX_USER` + `ZABBIX_PASSWORD` | Username and password |
+| `ZABBIX_TOKEN` | API token (recommended) — **secret** |
+| `ZABBIX_USER` + `ZABBIX_PASSWORD` | Username and password — `ZABBIX_PASSWORD` is **secret** |
+
+Secrets are read only from the environment; never pass them as command-line arguments.
 
 ### Security
 

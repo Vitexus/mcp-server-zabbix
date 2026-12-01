@@ -1,3 +1,21 @@
+mcp-server-zabbix (2.0.4-1) unstable; urgency=medium
+
+  * Ship server.json (MCP Registry manifest) in
+    /usr/share/mcp-server-zabbix/: mcprack now shows the server's
+    configuration parameters (ZABBIX_URL, ZABBIX_TOKEN, READ_ONLY, ...)
+    and the full tool list.
+  * Install the /usr/bin/mcp-server-zabbix launcher (zabbix-mcp kept as
+    compatibility name) and register it in mcprack under that command,
+    with READ_ONLY=true.
+  * Tools carry titles, MCP ToolAnnotations and parameter descriptions.
+  * Add --version/--help, python3 -m zabbix_mcp_server.
+  * Depend on python3-fastmcp (>= 4.1.4) and python3-mcp.
+  * Add Jenkinsfile.release, DEP-8 manifest test, SKILL.md, CHANGELOG.md.
+  * Upstream base: mpeirone/zabbix-mcp-server V2.0.0 (main checked
+    2026-12-01, no newer commits).
+
+ -- vitex <info@vitexsoftware.cz>  Tue, 01 Dec 2026 12:00:00 +0100
+
 mcp-server-zabbix (2.0.3-1) unstable; urgency=medium
 
   * Recommend the mcprack-mcp-server-zabbix companion package:
