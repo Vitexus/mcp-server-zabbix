@@ -138,6 +138,11 @@
           "zabbix",
           "monitoring"
         ],
+        "topics": [
+          "infrastructure-monitoring",
+          "observability",
+          "alert-management"
+        ],
         "longDescription": [
           "Exposes the whole Zabbix API through one generic zabbix_api tool, plus helpers that list the available API methods and fetch their documentation.",
           "Read-only by default (READ_ONLY=true): write methods are rejected unless READ_ONLY=false. Method allow/deny lists can be set with ZABBIX_API_WHITELIST / ZABBIX_API_BLACKLIST.",
