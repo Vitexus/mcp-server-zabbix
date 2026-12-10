@@ -49,10 +49,14 @@ distributions.each { distro ->
         def buildVer
 
         node {
+            // /var/lib/jenkins is NFS-shared between the Jenkins and boys nodes, so branches
+            // on different nodes can be given the same workspace path and race on it.
+            // A per-distro workspace keeps every branch in its own directory.
+            ws("${env.WORKSPACE}@${distroCode}") {
             ansiColor('xterm') {
                 stage("Checkout ${distro}") {
                     sh 'sudo chown -R jenkins:jenkins . 2>/dev/null || true'
-                    // The first branch shares the SCM Checkout workspace and its read-only
+                    // The first branch may reuse the SCM Checkout workspace and its read-only
                     // .git packs cannot be overwritten by unstash. Empty the directory in
                     // place (deleteDir() races with delayed unlink on NFS workspaces).
                     sh 'find . -mindepth 1 -delete 2>/dev/null || true'
@@ -136,6 +140,7 @@ distributions.each { distro ->
                     }
                 }
 
+            }
             }
         }
     }
